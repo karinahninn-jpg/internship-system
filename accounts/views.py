@@ -44,4 +44,3 @@ def lecturer_dashboard(request):
  
     return render(request, 'accounts/lecturer_dashboard.html')
  
- 
