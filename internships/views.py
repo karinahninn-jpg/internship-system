@@ -3,6 +3,11 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
+from .permissions import IsStudentOrReadOnly
+
+ 
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter
  
 from .models import StudentProfile, InternshipRequest
 from .serializers import (
@@ -22,6 +27,18 @@ class InternshipRequestViewSet(viewsets.ModelViewSet):
     ).all()
  
     serializer_class = InternshipRequestSerializer
+
+    permission_classes = [IsStudentOrReadOnly]
+ 
+ 
+    # Search and Filter Configuration
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+ 
+    # Filter internship requests by status
+    filterset_fields = ['status']
+ 
+    # Search internship requests by company name
+    search_fields = ['company_name']
  
     @action(detail=True, methods=['post'], url_path='approve')
     def approve(self, request, pk=None):

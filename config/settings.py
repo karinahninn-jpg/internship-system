@@ -42,6 +42,7 @@ INSTALLED_APPS = [
  
     # 3rd Party Packages
     'rest_framework',
+    'django_filters',
  
     # Local Applications
     'accounts',
@@ -136,3 +137,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+REST_FRAMEWORK = {
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+    ],
+}
+ 
