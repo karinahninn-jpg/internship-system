@@ -1,28 +1,37 @@
  
-from rest_framework import generics
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
  
-from .models import InternshipRequest
-from .serializers import InternshipRequestSerializer
+from .models import StudentProfile, InternshipRequest
+from .serializers import (
+    StudentProfileSerializer,
+    InternshipRequestSerializer
+)
  
  
-# GET all requests, POST a new request, and filter by status
-class InternshipRequestListCreateView(generics.ListCreateAPIView):
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    queryset = StudentProfile.objects.all()
+    serializer_class = StudentProfileSerializer
+ 
+ 
+class InternshipRequestViewSet(viewsets.ModelViewSet):
+    queryset = InternshipRequest.objects.select_related(
+        'student__user'
+    ).all()
+ 
     serializer_class = InternshipRequestSerializer
  
-    def get_queryset(self):
-        queryset = InternshipRequest.objects.all()
-        status = self.request.query_params.get('status')
+    @action(detail=True, methods=['post'], url_path='approve')
+    def approve(self, request, pk=None):
+        internship = self.get_object()
  
-        if status:
-            queryset = queryset.filter(status=status)
+        internship.status = 'APPROVED'
+        internship.save()
  
-        return queryset
+        return Response({
+            'message': 'Internship request approved successfully.',
+            'data': self.get_serializer(internship).data
+        }, status=status.HTTP_200_OK)
  
-    def perform_create(self, serializer):
-        serializer.save(student=self.request.user)
- 
- 
-# GET, PUT, PATCH and DELETE one request
-class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = InternshipRequest.objects.all()
-    serializer_class = InternshipRequestSerializer
